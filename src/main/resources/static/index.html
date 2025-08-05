@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTable - Restaurant Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #5a6cf0;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e9ecef;
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .status-indicator {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-occupied {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-cleaning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .table-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .table-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .table-item:hover {
+            border-color: #667eea;
+            background: #e8f0fe;
+        }
+        
+        .table-item.selected {
+            border-color: #667eea;
+            background: #e8f0fe;
+        }
+        
+        .table-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .table-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(300px);
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(45deg, #56ab2f, #a8e6cf);
+        }
+        
+        .notification.error {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+        
+        .service-request-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="main-menu" class="card">
+            <div class="header">
+                <h1>🍽️ SmartTable</h1>
+                <p>AI-Assisted Restaurant Service</p>
+            </div>
+            <button class="btn btn-primary" onclick="showBookTable()">📋 Book a Table</button>
+            <button class="btn btn-secondary" onclick="showServiceRequest()">🔔 Call Service</button>
+            <button class="btn btn-secondary" onclick="showQRScanner()">📱 Scan QR Code</button>
+            <button class="btn btn-secondary" onclick="showStaffLogin()">👥 Staff Login</button>
+        </div>
+
+        <!-- Book Table Section -->
+        <div id="book-table" class="card hidden">
+            <h2>📋 Book a Table</h2>
+            <div class="form-group">
+                <label>Number of Guests:</label>
+                <select id="capacity" onchange="loadAvailableTables()">
+                    <option value="">Any capacity</option>
+                    <option value="2">2 people</option>
+                    <option value="4">4 people</option>
+                    <option value="6">6 people</option>
+                    <option value="8">8+ people</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Location Preference:</label>
+                <select id="location" onchange="loadAvailableTables()">
+                    <option value="">Any location</option>
+                </select>
+            </div>
+            <div id="available-tables" class="table-list"></div>
+            <button class="btn btn-success" onclick="bookSelectedTable()">Book Selected Table</button>
+            <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+        </div>
+
+        <!-- Service Request Section -->
+        <div id="service-request" class="card hidden">
+            <h2>🔔 Call Service</h2>
+            <div class="form-group">
+                <label>Your Table Number:</label>
+                <input type="text" id="service-table-number" placeholder="e.g., T01">
+            </div>
+            <div class="form-group">
+                <label>Service Type:</label>
+                <select id="service-type">
+                    <option value="WAITER">Call Waiter</option>
+                    <option value="CLEANING">Request Cleaning</option>
+                    <option value="EMERGENCY">Emergency</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Message (Optional):</label>
+                <input type="text" id="service-message" placeholder="Additional details...">
+            </div>
+            <button class="btn btn-warning" onclick="submitServiceRequest()">Send Request</button>
+            <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+        </div>
+
+        <!-- QR Scanner Section -->
+        <div id="qr-scanner" class="card hidden">
+            <h2>📱 QR Code Scanner</h2>
+            <p>Enter the QR code from your table:</p>
+            <div class="form-group">
+                <input type="text" id="qr-code" placeholder="QR_T01_ABCD1234">
+            </div>
+            <button class="btn btn-primary" onclick="processQRCode()">Process QR Code</button>
+            <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+        </div>
+
+        <!-- Staff Login Section -->
+        <div id="staff-login" class="card hidden">
+            <h2>👥 Staff Login</h2>
+            <div class="form-group">
+                <label>Username:</label>
+                <input type="text" id="staff-username">
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="staff-password">
+            </div>
+            <button class="btn btn-primary" onclick="staffLogin()">Login</button>
+            <button class="btn btn-secondary" onclick="showMainMenu()">Back</button>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        const API_BASE = '/api';
+        let selectedTable = null;
+        let availableTables = [];
+
+        // Navigation Functions
+        function showMainMenu() {
+            hideAllSections();
+            document.getElementById('main-menu').classList.remove('hidden');
+        }
+
+        function showBookTable() {
+            hideAllSections();
+            document.getElementById('book-table').classList.remove('hidden');
+            loadLocations();
+            loadAvailableTables();
+        }
+
+        function showServiceRequest() {
+            hideAllSections();
+            document.getElementById('service-request').classList.remove('hidden');
+        }
+
+        function showQRScanner() {
+            hideAllSections();
+            document.getElementById('qr-scanner').classList.remove('hidden');
+        }
+
+        function showStaffLogin() {
+            hideAllSections();
+            document.getElementById('staff-login').classList.remove('hidden');
+        }
+
+        function hideAllSections() {
+            const sections = ['main-menu', 'book-table', 'service-request', 'qr-scanner', 'staff-login'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+        }
+
+        // API Functions
+        async function loadLocations() {
+            try {
+                const response = await fetch(`${API_BASE}/tables/locations`);
+                const locations = await response.json();
+                const locationSelect = document.getElementById('location');
+                locationSelect.innerHTML = '<option value="">Any location</option>';
+                locations.forEach(location => {
+                    locationSelect.innerHTML += `<option value="${location}">${location}</option>`;
+                });
+            } catch (error) {
+                console.error('Error loading locations:', error);
+            }
+        }
+
+        async function loadAvailableTables() {
+            const capacity = document.getElementById('capacity').value;
+            const location = document.getElementById('location').value;
+            let url = `${API_BASE}/tables/available`;
+            const params = [];
+            if (capacity) params.push(`capacity=${capacity}`);
+            if (location) params.push(`location=${encodeURIComponent(location)}`);
+            if (params.length > 0) url += '?' + params.join('&');
+
+            try {
+                const response = await fetch(url);
+                availableTables = await response.json();
+                displayAvailableTables();
+            } catch (error) {
+                console.error('Error loading tables:', error);
+                showNotification('Error loading available tables', 'error');
+            }
+        }
+
+        function displayAvailableTables() {
+            const container = document.getElementById('available-tables');
+            if (availableTables.length === 0) {
+                container.innerHTML = '<p>No available tables found matching your criteria.</p>';
+                return;
+            }
+
+            container.innerHTML = availableTables.map(table => `
+                <div class="table-item" onclick="selectTable(${table.id})">
+                    <div class="table-info">
+                        <h4>Table ${table.tableNumber}</h4>
+                        <p>Capacity: ${table.capacity} people</p>
+                        <p>Location: ${table.location || 'Main Area'}</p>
+                    </div>
+                    <div class="status-indicator status-available">Available</div>
+                </div>
+            `).join('');
+        }
+
+        function selectTable(tableId) {
+            selectedTable = availableTables.find(table => table.id === tableId);
+            document.querySelectorAll('.table-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        async function bookSelectedTable() {
+            if (!selectedTable) {
+                showNotification('Please select a table first', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tables/book`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tableNumber: selectedTable.tableNumber,
+                        capacity: selectedTable.capacity,
+                        location: selectedTable.location
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification(`Table ${selectedTable.tableNumber} booked successfully!`, 'success');
+                    showMainMenu();
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error booking table:', error);
+                showNotification('Error booking table', 'error');
+            }
+        }
+
+        async function submitServiceRequest() {
+            const tableNumber = document.getElementById('service-table-number').value;
+            const serviceType = document.getElementById('service-type').value;
+            const message = document.getElementById('service-message').value;
+
+            if (!tableNumber) {
+                showNotification('Please enter your table number', 'error');
+                return;
+            }
+
+            try {
+                // First find the table by number to get its ID
+                const tableResponse = await fetch(`${API_BASE}/tables/manage/all`);
+                const tables = await tableResponse.json();
+                const table = tables.find(t => t.tableNumber === tableNumber);
+                
+                if (!table) {
+                    showNotification('Table not found', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/service-requests`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        tableId: table.id,
+                        requestType: serviceType,
+                        message: message || 'Service requested'
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Service request sent successfully!', 'success');
+                    showMainMenu();
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error submitting service request:', error);
+                showNotification('Error submitting request', 'error');
+            }
+        }
+
+        async function processQRCode() {
+            const qrCode = document.getElementById('qr-code').value;
+            if (!qrCode) {
+                showNotification('Please enter QR code', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tables/qr/${qrCode}/book`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('Table booked via QR code!', 'success');
+                    showMainMenu();
+                } else {
+                    showNotification(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error processing QR code:', error);
+                showNotification('Error processing QR code', 'error');
+            }
+        }
+
+        async function staffLogin() {
+            const username = document.getElementById('staff-username').value;
+            const password = document.getElementById('staff-password').value;
+
+            if (!username || !password) {
+                showNotification('Please enter username and password', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/signin`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+                if (result.token) {
+                    localStorage.setItem('token', result.token);
+                    showNotification('Login successful!', 'success');
+                    window.location.href = '/staff-dashboard.html';
+                } else {
+                    showNotification(result.message || 'Login failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                showNotification('Login error', 'error');
+            }
+        }
+
+        // Utility Functions
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            showMainMenu();
+        });
+    </script>
+</body>
+</html>
